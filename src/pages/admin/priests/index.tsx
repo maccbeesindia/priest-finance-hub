@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/languageContext";
 import Loader from "@/components/ui/loader";
 
-
 type PriestRow = {
   id: string;
   email: string | null;
@@ -17,11 +16,17 @@ type PriestRow = {
   active: boolean;
   photo: string | null;
   province: string | null;
+  diocese: string | null;
 };
 
 type ProvinceOption = {
   id: string;
   province_name: string;
+};
+
+type DioceseOption = {
+  id: string;
+  diocese_name: string;
 };
 
 export default function AdminPriests() {
@@ -31,6 +36,8 @@ export default function AdminPriests() {
   const [priests, setPriests] = useState<PriestRow[]>([]);
   const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
   const [selectedProvince, setSelectedProvince] = useState<string>("");
+  const [dioceses, setDioceses] = useState<DioceseOption[]>([]);
+  const [selectedDiocese, setSelectedDiocese] = useState<string>("");
   const [loadingData, setLoadingData] = useState(true);
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -61,13 +68,15 @@ export default function AdminPriests() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select(`
+        .select(
+          `
           id,
           email,
           full_name,
           active,
           priests!priests_id_fkey(province,diocese)
-        `)
+        `,
+        )
         .eq("role", "priest")
         .order("full_name", { ascending: true });
 
@@ -89,6 +98,11 @@ export default function AdminPriests() {
         setPriests(mappedPriests);
       }
       setLoadingData(false);
+
+      const { data: dioceseRows } = await supabase
+        .from("dioceses")
+        .select("id, diocese_name");
+      setDioceses(dioceseRows || []);
     };
 
     load();
@@ -96,12 +110,13 @@ export default function AdminPriests() {
 
   const filteredPriests = priests.filter((p) => {
     const matchesProvince = !selectedProvince || p.province === selectedProvince;
+    const matchesDiocese = !selectedDiocese || p.diocese === selectedDiocese;
     const matchesSearch = !search.trim()
       ? true
-      : ((p.full_name ?? "").toLowerCase().includes(search.toLowerCase()) ||
-        (p.email ?? "").toLowerCase().includes(search.toLowerCase()));
+      : (p.full_name ?? "").toLowerCase().includes(search.toLowerCase()) ||
+        (p.email ?? "").toLowerCase().includes(search.toLowerCase());
 
-    return matchesProvince && matchesSearch;
+    return matchesProvince && matchesDiocese && matchesSearch;
   });
 
   const toggleActive = async (id: string, value: boolean) => {
@@ -114,29 +129,29 @@ export default function AdminPriests() {
       return;
     }
     setPriests((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, active: value } : p))
+      prev.map((p) => (p.id === id ? { ...p, active: value } : p)),
     );
   };
-
 
   const openPriestDetail = (priest: PriestRow) => {
     router.push(`/admin/priests/${priest.id}`);
   };
 
   if (loading || loadingData) {
-    return (
-      <Loader />
-    );
+    return <Loader />;
   }
 
   return (
     <div className="space-y-4 ">
-      <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-3">{t("adminPriests.title")}</h1>
+      <h1 className="text-xl md:text-2xl font-semibold text-gray-800 mb-3">
+        {t("adminPriests.title")}
+      </h1>
       <div className="bg-white border border-gray-200 rounded-lg px-2 py-2 flex flex-col md:flex-row justify-between md:items-end gap-2">
-
         <div className="flex gap-2">
           <div className="flex flex-col flex-1 md:flex-none gap-1">
-            <label className="text-xs font-medium text-gray-600">{t("adminPriests.searchLabel")}</label>
+            <label className="text-xs font-medium text-gray-600">
+              {t("adminPriests.searchLabel")}
+            </label>
             <input
               className="input w-full md:max-w-xs"
               placeholder={t("adminPriests.searchPlaceholder")}
@@ -146,16 +161,42 @@ export default function AdminPriests() {
           </div>
 
           <div className="flex flex-col gap-1 md:w-56">
-            <label className="text-xs font-medium text-gray-600">Province</label>
+            <label className="text-xs font-medium text-gray-600">
+              Province
+            </label>
             <select
               className="input"
               value={selectedProvince}
-              onChange={(e) => setSelectedProvince(e.target.value)}
+              onChange={(e) => {
+                setSelectedDiocese("");
+                setSelectedProvince(e.target.value);
+              }}
             >
               <option value="">All Provinces</option>
               {provinces.map((province) => (
                 <option key={province.id} value={province.id}>
                   {province.province_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1 md:w-56">
+            <label className="text-xs font-medium text-gray-600">
+              {t("priestProfile.diocese")}
+            </label>
+            <select
+              className="input"
+              value={selectedDiocese}
+              onChange={(e) => {
+                setSelectedProvince("");
+                setSelectedDiocese(e.target.value);
+              }}
+            >
+              <option value="">All Dioceses</option>
+              {dioceses.map((diocese) => (
+                <option key={diocese.id} value={diocese.id}>
+                  {diocese.diocese_name}
                 </option>
               ))}
             </select>
@@ -178,17 +219,28 @@ export default function AdminPriests() {
             </thead>
             <tbody>
               {filteredPriests.map((p) => (
-                <tr key={p.id} className="border-t border-gray-100 cursor-pointer hover:bg-gray-100" onClick={() => openPriestDetail(p)}>
+                <tr
+                  key={p.id}
+                  className="border-t border-gray-100 cursor-pointer hover:bg-gray-100"
+                  onClick={() => openPriestDetail(p)}
+                >
                   <td className="px-3 py-2 cursor-pointer">
                     <p> {p.full_name}</p>
                   </td>
                   <td className="px-3 py-2">{p.email}</td>
-                  <td className="px-3 py-2 text-center" onClick={(e) => e.stopPropagation()}>
-                    <Switch checked={p.active} onCheckedChange={(checked) => toggleActive(p.id, checked as boolean)} />
+                  <td
+                    className="px-3 py-2 text-center"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Switch
+                      checked={p.active}
+                      onCheckedChange={(checked) =>
+                        toggleActive(p.id, checked as boolean)
+                      }
+                    />
                   </td>
                 </tr>
               ))}
-
 
               {!filteredPriests.length && (
                 <tr>
