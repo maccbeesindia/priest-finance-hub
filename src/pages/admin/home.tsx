@@ -97,7 +97,7 @@ export default function WelcomeCardsPage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
                 <p className="text-xs font-serif  font-semibold uppercase tracking-[0.2em] text-amber-300 sm:text-lg">
-                  Willkommen im Verwaltungsportal der
+                  Willkommen im Verwaltungsportal von
                 </p>
                 <h1 className="mt-2 font-serif text-xl font-bold leading-snug tracking-tight text-amber-50 sm:text-3xl">
                   KONGREGATION DER MISSIONARE DES Hl. FRANZ VON SALES (MSFS)
