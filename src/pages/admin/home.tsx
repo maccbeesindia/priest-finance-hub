@@ -96,52 +96,65 @@ export default function WelcomeCardsPage() {
           <header className="flex flex-col justify-between rounded-lg bg-[#14233C] p-6 text-white shadow-md sm:p-8 lg:col-span-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-400/30 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300">
-                  <span>Eine Sendung</span>
-                  <span>•</span>
-                  <span>Ein Geist</span>
-                  <span>•</span>
-                  <span>Eine Kirche</span>
-                </div>
+                <p className="text-xs font-serif  font-semibold uppercase tracking-[0.2em] text-amber-300 sm:text-lg">
+                  Willkommen im Verwaltungsportal der
+                </p>
                 <h1 className="mt-2 font-serif text-xl font-bold leading-snug tracking-tight text-amber-50 sm:text-3xl">
-                  KONGREGATION DER MISSIONARE DES Hl. FRANZ VON SALES (MSFS) e.V.
+                  KONGREGATION DER MISSIONARE DES Hl. FRANZ VON SALES (MSFS)
+                  e.V.
                 </h1>
+              </div>
+            </div>
+
+            {/* Motto-Pill unten statt des Absatzes */}
+            {/* Motto & Deutschland Badge Footer */}
+            <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              {/* Mobile: 3-spaltiges Grid | Desktop: Kompakte Pill-Leiste */}
+              <div className="grid grid-cols-3 items-center divide-x divide-amber-400/20 rounded-lg border border-amber-400/30 bg-white/5 text-center sm:inline-flex sm:items-center sm:divide-x-0 sm:rounded-full sm:px-4 sm:py-2">
+                <span className="px-2 py-2 text-[10px] font-semibold uppercase leading-none tracking-wider text-amber-300 sm:p-0 sm:text-[11px] sm:tracking-[0.16em]">
+                  Eine Sendung
+                </span>
+                <span className="hidden leading-none text-amber-500/70 sm:mx-2.5 sm:inline">
+                  •
+                </span>
+                <span className="px-2 py-2 text-[10px] font-semibold uppercase leading-none tracking-wider text-amber-300 sm:p-0 sm:text-[11px] sm:tracking-[0.16em]">
+                  Ein Geist
+                </span>
+                <span className="hidden leading-none text-amber-500/70 sm:mx-2.5 sm:inline">
+                  •
+                </span>
+                <span className="px-2 py-2 text-[10px] font-semibold uppercase leading-none tracking-wider text-amber-300 sm:p-0 sm:text-[11px] sm:tracking-[0.16em]">
+                  Eine Kirche
+                </span>
               </div>
 
               {/* Deutschland-Flagge Badge */}
-              <div className="flex shrink-0 items-center gap-2.5 self-start rounded-lg border border-white/15 bg-white/5 px-2 py-2.5">
-                <div className="flex h-4 w-6 flex-col overflow-hidden rounded-sm">
+              <div className="flex shrink-0 items-center justify-center gap-2.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 sm:justify-start">
+                <div className="flex h-3.5 w-5 flex-col overflow-hidden rounded-[2px]">
                   <span className="h-1/3 bg-[#1A1A1A]" />
                   <span className="h-1/3 bg-[#DD0000]" />
                   <span className="h-1/3 bg-[#FFCE00]" />
                 </div>
-                <span className="text-xs font-semibold tracking-wider text-amber-100">
+                <span className="text-xs font-semibold leading-none tracking-wider text-amber-100">
                   DEUTSCHLAND
                 </span>
               </div>
             </div>
-
-            <p className="mt-4 border-t border-white/10 pt-2 text-sm leading-relaxed text-slate-300">
-              Die Sendung der Evangelisierung und pastoralen Arbeit wird auf drei
-              Ebenen verwirklicht – verwurzelt in der salesianischen
-              Spiritualität seit 1838.
-            </p>
           </header>
 
           {/* Separate Gründer-Karte mit Foto (4 Spalten) */}
           <aside className="flex flex-col justify-between rounded-lg border border-[#FFCE00] bg-white p-6 shadow-sm sm:flex-row sm:items-center lg:col-span-4 lg:flex-col lg:items-start lg:justify-between">
             <div className="flex items-center gap-4">
-              {/* Gründer-Foto Container (ersetze src mit deinem Bildpfad, z.B. /images/mermier.jpg) */}
+              {/* Gründer-Foto Container */}
               <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-lg border-2 border-amber-500/40 bg-[#FAF7F2] shadow-inner">
                 <img
                   src="/assets/peter_2.png"
                   alt="P. Peter Maria Mermier"
                   className="h-full w-full object-cover"
                   onError={(e) => {
-                    // Fallback-Icon, falls das Bild noch nicht im public-Ordner liegt
                     e.currentTarget.style.display = "none";
                     e.currentTarget.nextElementSibling?.classList.remove(
-                      "hidden"
+                      "hidden",
                     );
                   }}
                 />
@@ -151,8 +164,10 @@ export default function WelcomeCardsPage() {
               </div>
 
               <div>
-                <span className="inline-block rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-widest text-amber-800">
-                  Diener Gottes • Gründer
+                <span className="inline-flex flex-wrap items-center gap-x-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase leading-tight tracking-wider text-amber-800 sm:text-xs sm:tracking-widest">
+                  <span>Diener Gottes</span>
+                  <span aria-hidden="true">•</span>
+                  <span>Gründer</span>
                 </span>
                 <h2 className="mt-1.5 font-serif text-lg font-bold leading-tight text-[#14233C]">
                   P. Peter Maria Mermier
@@ -163,7 +178,7 @@ export default function WelcomeCardsPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:mt-0 sm:max-w-xs lg:mt-4 lg:max-w-none">
+            <p className="border-t border-[#ffea97] pt-4 mt-2.5 text-sm leading-relaxed text-slate-600 sm:mt-0 sm:max-w-xs lg:mt-4 lg:max-w-none">
               Gründer der Missionare des hl. Franz von Sales (MSFS). Sein Eifer
               für die Glaubenserneuerung prägt unsere Gemeinschaft weltweit bis
               heute.
@@ -175,7 +190,6 @@ export default function WelcomeCardsPage() {
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {CARDS.map((card, index) => {
             const Icon = card.icon;
-            // Erste 2 Karten je 3 Spalten (2er-Reihe oben); letzte 3 Karten je 2 Spalten (3er-Reihe unten)
             const colSpan = index < 2 ? "lg:col-span-3" : "lg:col-span-2";
 
             return (
