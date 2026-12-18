@@ -10,6 +10,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { useTranslation } from "../../i18n/languageContext";
 import { toast } from "sonner";
 import Loader from "@/components/ui/loader";
+import { showToast } from "@/utils/toaster";
 
 export default function PriestPasswordChange() {
   const { user, loading } = useUser();
@@ -29,16 +30,6 @@ export default function PriestPasswordChange() {
       return;
     }
   }, [user, loading, router]);
-
-  const showToast = (message: string, type: "success" | "error") => {
-    toast[type](message, {
-      position: "top-center",
-      style: {
-        backgroundColor: type === "success" ? "#4ade80" : "#f87171",
-        color: "#fff",
-      },
-    });
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

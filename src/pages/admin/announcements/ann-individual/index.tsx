@@ -12,6 +12,7 @@ import { TabsTrigger, TabsList, TabsContent } from "@/components/ui/tabs";
 import { Tabs } from "@/components/ui/tabs";
 import Loader from "@/components/ui/loader";
 import { useTranslation } from "../../../../i18n/languageContext";
+import { showToast } from "@/utils/toaster";
 
 type AnnouncementRow = {
   id: string;
@@ -38,17 +39,6 @@ const INITIAL_FORM_STATE = {
   lang: "en",
   validityDays: "1",
   priestId: "",
-};
-
-// Toast utilities
-const showToast = (message: string, type: "success" | "error") => {
-  toast[type](message, {
-    position: "top-center",
-    style: {
-      backgroundColor: type === "success" ? "#4ade80" : "#f87171",
-      color: "#fff",
-    },
-  });
 };
 
 export default function AnnIndividual() {

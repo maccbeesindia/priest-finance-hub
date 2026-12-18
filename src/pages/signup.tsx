@@ -7,6 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import Footer from "@/components/ui/footer";
 import Logo from "@/components/ui/logo";
+import { showToast } from "@/utils/toaster";
 
 export default function Signup() {
 	const router = useRouter();
@@ -18,17 +19,6 @@ export default function Signup() {
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const { t } = useTranslation();
-
-
-	const showToast = (message: string, type: "success" | "error") => {
-		toast[type](message, {
-			position: "top-center",
-			style: {
-				backgroundColor: type === "success" ? "#4ade80" : "#f87171",
-				color: "#fff",
-			},
-		});
-	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();

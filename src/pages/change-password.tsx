@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useLanguage, useTranslation } from "../i18n/languageContext";
 import { supabase } from "../lib/supabaseClient";
+import { showToast } from "@/utils/toaster";
 
 export default function ForgotPassword() {
 	const router = useRouter();
@@ -98,17 +99,6 @@ export default function ForgotPassword() {
 			setMessage(text);
 			showToast(text, "error");
 		}
-	};
-
-	// Toast utilities
-	const showToast = (message: string, type: "success" | "error") => {
-		toast[type](message, {
-			position: "top-center",
-			style: {
-				backgroundColor: type === "success" ? "#4ade80" : "#f87171",
-				color: "#fff",
-			},
-		});
 	};
 
 	return (
