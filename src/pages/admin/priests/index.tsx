@@ -262,6 +262,7 @@ export default function AdminPriests() {
         </Button>
       </div>
 
+      {/* Dialog */}
       <Dialog
         open={addOpen}
         onOpenChange={(open) => {
@@ -513,6 +514,8 @@ export default function AdminPriests() {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Search filter */}
       <div className="bg-white border border-gray-200 rounded-lg px-2 py-2 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div className="flex gap-2">
           <div className="flex flex-col flex-1 md:flex-none gap-1">
@@ -574,6 +577,7 @@ export default function AdminPriests() {
         </Badge>
       </div>
 
+      {/* table filter */}
       <div className="p-1 rounded-lg bg-white border border-gray-200 overflow-hidden">
         <div className="overflow-auto rounded-lg max-h-[calc(100vh-18.5rem)] thin-scroll">
           <table className="min-w-full text-sm">
