@@ -121,8 +121,9 @@ export default function AdminAccountSummary() {
       const summaries = await Promise.all(
         provinces.map(async (province, index) => {
         const { data: priestRows } = await supabase
-          .from("priests")
+          .from("profiles")
           .select("id")
+          .eq("role", "priest")
           .eq("province", province.id)
           .limit(500);
 

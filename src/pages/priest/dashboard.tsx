@@ -213,9 +213,10 @@ export default function PriestDashboard() {
           .order("created_at", { ascending: false })
           .limit(5),
         supabase
-          .from("priests")
+          .from("profiles")
           .select("*")
           .eq("id", user.id)
+          .eq("role", "priest")
           .maybeSingle(),
       ]);
 
@@ -238,8 +239,7 @@ export default function PriestDashboard() {
       );
       setPriestAnnouncements(priestAnnouncements ?? []);
 
-      // Check if priest has data in priests table
-      // If no data exists (no record found and no error), show alert
+      // If no priest profile exists, prompt the user to complete their profile.
       if (!priestData && !priestError) {
         setShowProfileAlert(true);
       }

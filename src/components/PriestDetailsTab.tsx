@@ -19,6 +19,8 @@ type PriestProfile = {
   visa_category: string | null;
   visa_expiry_date: string | null;
   passport_number: string | null;
+  has_car: boolean | null;
+  car_plate: string | null;
 };
 
 type PriestDetailsTabProps = {
@@ -137,6 +139,29 @@ export default function PriestDetailsTab({
               t("adminPriestDetail.notAvailable")}
           </span>
         </div>
+
+        {/* Car Information */}
+        <div className="flex flex-col md:flex-row gap-2">
+          <Label className="text-sm text-muted-foreground w-32">
+            {t("common.hasCar")}
+          </Label>
+          <span className="text-base font-medium">
+            {priest?.has_car
+              ? t("common.yes")
+              : t("common.no")}
+          </span>
+        </div>
+
+        {priest?.has_car && (
+          <div className="flex flex-col md:flex-row gap-2">
+            <Label className="text-sm text-muted-foreground w-32">
+              {t("common.carPlate")}
+            </Label>
+            <span className="text-base font-medium truncate">
+              {priest.car_plate ?? t("adminPriestDetail.notAvailable")}
+            </span>
+          </div>
+        )}
 
         {/* Passport Number */}
         <div className="flex flex-col md:flex-row gap-2">

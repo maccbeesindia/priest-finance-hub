@@ -77,13 +77,14 @@ export default function AdminReports() {
     const endDate = getMonthEndDate(endMonth);
 
     const { data: priestRows, error: priestError } = await supabase
-      .from("priests")
+      .from("profiles")
       .select("id")
+      .eq("role", "priest")
       .eq("province", selectedProvinceId)
       .limit(500);
 
     if (priestError) {
-      console.error("Error loading priests for province:", priestError);
+      console.error("Error loading priest profiles for province:", priestError);
       setEntries([]);
       setTotalAmount(0);
       return;

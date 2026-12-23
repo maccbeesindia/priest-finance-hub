@@ -50,6 +50,12 @@
     "visaCategory": "Visum-Kategorie",
     "visaExpiryDate": "Visum-Ablaufdatum",
     "passportNumber": "Passnummer",
+    "yes": "Ja",
+    "no": "Nein",
+    "carInformation": "Fahrzeuginformationen",
+    "hasCar": "Hat ein Auto",
+    "carPlate": "Kennzeichen",
+    "enterCarPlate": "Kennzeichen eingeben",
     "personalInformation": "Persönliche Informationen",
     "addressInformation": "Adressinformationen",
     "religiousInformation": "Religiöse Informationen",
@@ -210,12 +216,7 @@
     "createPriest": "Priester erstellen",
     "priestCreated": "Priesterkonto wurde erstellt.",
     "createPriestFailed": "Priesterkonto konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
-    "createPriestRequestFailed": "Priesterkonto konnte nicht erstellt werden.",
-    "phonePlaceholder": "z. B. +49 30 123456",
-    "addressPlaceholder": "Straße, Ort, Postleitzahl",
-    "visaNumberPlaceholder": "z. B. A12345678",
-    "visaCategoryPlaceholder": "z. B. Religiöse Tätigkeit",
-    "passportNumberPlaceholder": "z. B. X1234567"
+    "createPriestRequestFailed": "Priesterkonto konnte nicht erstellt werden."
   },
 
   "priestProfile": {

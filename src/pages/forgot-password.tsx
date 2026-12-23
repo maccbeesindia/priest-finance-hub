@@ -110,7 +110,7 @@ export default function ForgotPassword() {
 							disabled={loading}
 						>
 							{loading
-								? t("common.sending")
+								? t("forgot.sending")
 								: t("forgotPassword.sendResetEmail")}
 						</button>
 					</form>

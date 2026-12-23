@@ -99,8 +99,12 @@ export default function AdminPriests() {
           id,
           email,
           full_name,
+          phone,
+          address,
           active,
-          priests!priests_id_fkey(province,diocese)
+          photo,
+          province,
+          diocese
         `,
         )
         .eq("role", "priest")
@@ -117,8 +121,8 @@ export default function AdminPriests() {
           address: row.address ?? null,
           active: row.active,
           photo: row.photo ?? null,
-          province: row.priests?.province ?? null,
-          diocese: row.priests?.diocese ?? null,
+          province: row.province ?? null,
+          diocese: row.diocese ?? null,
         })) as PriestRow[];
 
         setPriests(mappedPriests);

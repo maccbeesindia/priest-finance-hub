@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/i18n/languageContext";
 import { showToast } from "@/utils/toaster";
 import Image from "next/image";
@@ -42,6 +43,8 @@ type PriestProfile = {
   visa_category: string | null;
   visa_expiry_date: string | null;
   passport_number: string | null;
+  has_car: boolean | null;
+  car_plate: string | null;
 };
 
 type ProvinceOption = {
@@ -74,6 +77,8 @@ export default function AdminPriestDetail() {
     visa_category: "",
     visa_expiry_date: "",
     passport_number: "",
+    has_car: false,
+    car_plate: "",
   });
   const [provinces, setProvinces] = useState<ProvinceOption[]>([]);
   const [dioceses, setDioceses] = useState<DioceseOption[]>([]);
@@ -86,37 +91,37 @@ export default function AdminPriestDetail() {
     setOpenEdit(true);
     setError(null);
 
-    // Fetch current data from priests table
+    // Fetch the current priest profile.
     if (priestId && !Array.isArray(priestId)) {
       try {
-        const { data: priestData } = await supabase
-          .from("priests")
-          .select("*")
-          .eq("id", priestId)
-          .maybeSingle();
         const { data: profileData } = await supabase
           .from("profiles")
-          .select("full_name")
+          .select(
+            "full_name, date_of_birth, photo, address, phone, province, diocese, visa_number, visa_category, visa_expiry_date, passport_number, has_car, car_plate",
+          )
           .eq("id", priestId)
+          .eq("role", "priest")
           .maybeSingle();
 
         // Populate form with existing data
         setFormData({
           full_name: profileData?.full_name ?? priest?.full_name ?? "",
-          date_of_birth: priestData?.date_of_birth
-            ? new Date(priestData.date_of_birth).toISOString().split("T")[0]
+          date_of_birth: profileData?.date_of_birth
+            ? new Date(profileData.date_of_birth).toISOString().split("T")[0]
             : "",
-          photo: priestData?.photo ?? "",
-          address: priestData?.address ?? "",
-          phone: priestData?.phone ?? "",
-          province: priestData?.province ?? "",
-          diocese: priestData?.diocese ?? "",
-          visa_number: priestData?.visa_number ?? "",
-          visa_category: priestData?.visa_category ?? "",
-          visa_expiry_date: priestData?.visa_expiry_date
-            ? new Date(priestData.visa_expiry_date).toISOString().split("T")[0]
+          photo: profileData?.photo ?? "",
+          address: profileData?.address ?? "",
+          phone: profileData?.phone ?? "",
+          province: profileData?.province ?? "",
+          diocese: profileData?.diocese ?? "",
+          visa_number: profileData?.visa_number ?? "",
+          visa_category: profileData?.visa_category ?? "",
+          visa_expiry_date: profileData?.visa_expiry_date
+            ? new Date(profileData.visa_expiry_date).toISOString().split("T")[0]
             : "",
-          passport_number: priestData?.passport_number ?? "",
+          passport_number: profileData?.passport_number ?? "",
+          has_car: profileData?.has_car ?? false,
+          car_plate: profileData?.car_plate ?? "",
         });
       } catch (err) {
         console.error("Error fetching priest data:", err);
@@ -141,6 +146,8 @@ export default function AdminPriestDetail() {
       visa_category: "",
       visa_expiry_date: "",
       passport_number: "",
+      has_car: false,
+      car_plate: "",
     });
   };
 
@@ -152,15 +159,8 @@ export default function AdminPriestDetail() {
     setError(null);
 
     try {
-      const { error: nameUpdateError } = await supabase
-        .from("profiles")
-        .update({ full_name: formData.full_name.trim() || null })
-        .eq("id", priestId);
-
-      if (nameUpdateError) throw nameUpdateError;
-
-      // Prepare update data - include all fields, empty strings will be set to null
       const updateData: any = {
+        full_name: formData.full_name.trim() || null,
         date_of_birth: formData.date_of_birth || null,
         photo: formData.photo || null,
         address: formData.address || null,
@@ -171,40 +171,30 @@ export default function AdminPriestDetail() {
         visa_category: formData.visa_category || null,
         visa_expiry_date: formData.visa_expiry_date || null,
         passport_number: formData.passport_number || null,
+        has_car: formData.has_car,
+        car_plate: formData.has_car ? formData.car_plate.trim() || null : null,
       };
 
-      // Update existing record
       const { error: updateError } = await supabase
-        .from("priests")
+        .from("profiles")
         .update(updateData)
-        .eq("id", priestId);
+        .eq("id", priestId)
+        .eq("role", "priest");
 
       if (updateError) throw updateError;
 
-      // Refresh priest data
       const { data: priestProfile } = await supabase
         .from("profiles")
-        .select("id, full_name, email, active")
-        .eq("id", priestId)
-        .maybeSingle();
-
-      const { data: priestData } = await supabase
-        .from("priests")
         .select(
-          "address, date_of_birth, province, diocese, visa_number, visa_category, visa_expiry_date, passport_number, phone, photo",
+          "id, full_name, email, active, phone, address, photo, date_of_birth, province, diocese, visa_number, visa_category, visa_expiry_date, passport_number, has_car, car_plate",
         )
         .eq("id", priestId)
+        .eq("role", "priest")
         .maybeSingle();
 
-      const mergedPriestData: PriestProfile = {
-        ...(priestProfile ?? {}),
-        ...(priestData ?? {}),
-        photo: priestData?.photo ?? null,
-      } as PriestProfile;
-
-      setPriest(mergedPriestData);
-      setProvinceName(getProvinceNameById(priestData?.province));
-      setDioceseName(getDioceseNameById(priestData?.diocese));
+      setPriest(priestProfile as PriestProfile | null);
+      setProvinceName(getProvinceNameById(priestProfile?.province));
+      setDioceseName(getDioceseNameById(priestProfile?.diocese));
       showToast(t("common.updated"), "success");
       handleCloseEdit();
     } catch (err: any) {
@@ -269,35 +259,21 @@ export default function AdminPriestDetail() {
 
       setDioceses((dioceseRows ?? []) as DioceseOption[]);
 
-      // Fetch profile data
       const { data: priestProfile } = await supabase
         .from("profiles")
-        .select("id, full_name, email, active")
-        .eq("id", priestId)
-        .maybeSingle();
-
-      // Fetch priest metadata
-      const { data: priestData } = await supabase
-        .from("priests")
         .select(
-          "address, date_of_birth, province, diocese, visa_number, visa_category, visa_expiry_date, passport_number, phone, photo",
+          "id, full_name, email, active, phone, address, photo, date_of_birth, province, diocese, visa_number, visa_category, visa_expiry_date, passport_number, has_car, car_plate",
         )
         .eq("id", priestId)
+        .eq("role", "priest")
         .maybeSingle();
 
-      // Merge profile and priest data, prioritizing priests.photo if available
-      const mergedPriestData: PriestProfile = {
-        ...(priestProfile ?? {}),
-        ...(priestData ?? {}),
-        photo: priestData?.photo ?? null,
-      } as PriestProfile;
-
-      setPriest(mergedPriestData);
+      setPriest(priestProfile as PriestProfile | null);
       setProvinceName(
-        getProvinceNameById(priestData?.province, provinceRows ?? []),
+        getProvinceNameById(priestProfile?.province, provinceRows ?? []),
       );
       setDioceseName(
-        getDioceseNameById(priestData?.diocese, dioceseRows ?? []),
+        getDioceseNameById(priestProfile?.diocese, dioceseRows ?? []),
       );
     };
 
@@ -472,6 +448,49 @@ export default function AdminPriestDetail() {
                     }
                     cols={2}
                   />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                  {t("common.carInformation")}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between rounded-md border px-3 py-2">
+                    <span className="text-sm font-medium">
+                      {t("common.hasCar")}
+                    </span>
+                    <Switch
+                      id="has_car"
+                      checked={formData.has_car}
+                      onCheckedChange={(hasCar) =>
+                        setFormData({
+                          ...formData,
+                          has_car: hasCar,
+                          car_plate: hasCar ? formData.car_plate : "",
+                        })
+                      }
+                    />
+                  </div>
+                  {formData.has_car && (
+                    <div className="flex flex-col gap-2">
+                      <span className="text-xs font-medium text-black-700">
+                        {t("common.carPlate")}
+                      </span>
+                      <Input
+                        id="car_plate"
+                        type="text"
+                        placeholder={t("common.enterCarPlate")}
+                        value={formData.car_plate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            car_plate: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 

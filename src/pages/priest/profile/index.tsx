@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Calendar,
+  CarFront,
   MapPin,
   Mail,
   Phone,
@@ -49,6 +51,8 @@ type ExtendedProfile = {
   visa_category?: string | null;
   visa_expiry_date?: string | null;
   passport_number?: string | null;
+  has_car?: boolean | null;
+  car_plate?: string | null;
 };
 
 export default function PriestProfile() {
@@ -76,6 +80,8 @@ export default function PriestProfile() {
     visa_category: "",
     visa_expiry_date: "",
     passport_number: "",
+    has_car: false,
+    car_plate: "",
   });
 
   useEffect(() => {
@@ -88,53 +94,47 @@ export default function PriestProfile() {
     const fetchProfile = async () => {
       setLoadingProfile(true);
       try {
-        // Fetch from profiles table
         const { data: profileData } = await supabase
           .from("profiles")
           .select("*")
           .eq("id", user.id)
-          .maybeSingle();
-
-        // Fetch from priests table if it exists
-        const { data: priestData } = await supabase
-          .from("priests")
-          .select("*")
-          .eq("id", user.id)
+          .eq("role", "priest")
           .maybeSingle();
 
         const [{ data: provinceData }, { data: dioceseData }] =
           await Promise.all([
-            priestData?.province
+            profileData?.province
               ? supabase
                   .from("provinces")
                   .select("province_name")
-                  .eq("id", priestData.province)
+                  .eq("id", profileData.province)
                   .maybeSingle()
               : Promise.resolve({ data: null }),
-            priestData?.diocese
+            profileData?.diocese
               ? supabase
                   .from("dioceses")
                   .select("diocese_name")
-                  .eq("id", priestData.diocese)
+                  .eq("id", profileData.diocese)
                   .maybeSingle()
               : Promise.resolve({ data: null }),
           ]);
 
-        // Merge the data - profile fields from profiles table, detailed info from priests table
         const mergedData: ExtendedProfile = {
           id: profileData?.id ?? user.id,
           email: profileData?.email ?? user.email ?? null,
           full_name: profileData?.full_name ?? user.full_name ?? null,
-          phone: priestData?.phone ?? null,
-          address: priestData?.address ?? null,
-          photo: priestData?.photo ?? profileData?.photo ?? null,
-          date_of_birth: priestData?.date_of_birth ?? null,
-          province: provinceData?.province_name ?? priestData?.province ?? null,
-          diocese: dioceseData?.diocese_name ?? priestData?.diocese ?? null,
-          visa_number: priestData?.visa_number ?? null,
-          visa_category: priestData?.visa_category ?? null,
-          visa_expiry_date: priestData?.visa_expiry_date ?? null,
-          passport_number: priestData?.passport_number ?? null,
+          phone: profileData?.phone ?? null,
+          address: profileData?.address ?? null,
+          photo: profileData?.photo ?? null,
+          date_of_birth: profileData?.date_of_birth ?? null,
+          province: provinceData?.province_name ?? profileData?.province ?? null,
+          diocese: dioceseData?.diocese_name ?? profileData?.diocese ?? null,
+          visa_number: profileData?.visa_number ?? null,
+          visa_category: profileData?.visa_category ?? null,
+          visa_expiry_date: profileData?.visa_expiry_date ?? null,
+          passport_number: profileData?.passport_number ?? null,
+          has_car: profileData?.has_car ?? false,
+          car_plate: profileData?.car_plate ?? null,
         };
 
         setProfileData(mergedData);
@@ -153,13 +153,14 @@ export default function PriestProfile() {
     setOpen(true);
     setError(null);
 
-    // Fetch current data from priests table
+    // Fetch the current priest profile.
     if (user?.id) {
       try {
         const { data: priestData } = await supabase
-          .from("priests")
+          .from("profiles")
           .select("*")
           .eq("id", user.id)
+          .eq("role", "priest")
           .maybeSingle();
 
         // Populate form with existing data
@@ -176,6 +177,8 @@ export default function PriestProfile() {
             ? new Date(priestData.visa_expiry_date).toISOString().split("T")[0]
             : "",
           passport_number: priestData?.passport_number ?? "",
+          has_car: priestData?.has_car ?? false,
+          car_plate: priestData?.car_plate ?? "",
         });
       } catch (err) {
         console.error("Error fetching priest data:", err);
@@ -197,6 +200,8 @@ export default function PriestProfile() {
       visa_category: "",
       visa_expiry_date: "",
       passport_number: "",
+      has_car: false,
+      car_plate: "",
     });
   };
 
@@ -218,32 +223,17 @@ export default function PriestProfile() {
         visa_category: formData.visa_category || null,
         visa_expiry_date: formData.visa_expiry_date || null,
         passport_number: formData.passport_number || null,
+        has_car: formData.has_car,
+        car_plate: formData.has_car ? formData.car_plate.trim() || null : null,
       };
 
-      // Check if record exists in priests table
-      const { data: existingRecord } = await supabase
-        .from("priests")
-        .select("id")
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update(updateData)
         .eq("id", user.id)
-        .maybeSingle();
+        .eq("role", "priest");
 
-      if (existingRecord) {
-        // Update existing record
-        const { error: updateError } = await supabase
-          .from("priests")
-          .update(updateData)
-          .eq("id", user.id);
-
-        if (updateError) throw updateError;
-      } else {
-        // Insert new record
-        const { error: insertError } = await supabase.from("priests").insert({
-          id: user.id,
-          ...updateData,
-        });
-
-        if (insertError) throw insertError;
-      }
+      if (updateError) throw updateError;
 
       // Refresh profile data
       const fetchProfile = async () => {
@@ -251,28 +241,23 @@ export default function PriestProfile() {
           .from("profiles")
           .select("*")
           .eq("id", user.id)
-          .maybeSingle();
-
-        const { data: priestData } = await supabase
-          .from("priests")
-          .select("*")
-          .eq("id", user.id)
+          .eq("role", "priest")
           .maybeSingle();
 
         const [{ data: provinceData }, { data: dioceseData }] =
           await Promise.all([
-            priestData?.province
+            profileData?.province
               ? supabase
                   .from("provinces")
                   .select("province_name")
-                  .eq("id", priestData.province)
+                  .eq("id", profileData.province)
                   .maybeSingle()
               : Promise.resolve({ data: null }),
-            priestData?.diocese
+            profileData?.diocese
               ? supabase
                   .from("dioceses")
                   .select("diocese_name")
-                  .eq("id", priestData.diocese)
+                  .eq("id", profileData.diocese)
                   .maybeSingle()
               : Promise.resolve({ data: null }),
           ]);
@@ -282,15 +267,17 @@ export default function PriestProfile() {
           email: profileData?.email ?? user.email ?? null,
           full_name: profileData?.full_name ?? user.full_name ?? null,
           phone: profileData?.phone ?? null,
-          address: priestData?.address ?? null,
-          photo: priestData?.photo ?? profileData?.photo ?? null,
-          date_of_birth: priestData?.date_of_birth ?? null,
-          province: provinceData?.province_name ?? priestData?.province ?? null,
-          diocese: dioceseData?.diocese_name ?? priestData?.diocese ?? null,
-          visa_number: priestData?.visa_number ?? null,
-          visa_category: priestData?.visa_category ?? null,
-          visa_expiry_date: priestData?.visa_expiry_date ?? null,
-          passport_number: priestData?.passport_number ?? null,
+          address: profileData?.address ?? null,
+          photo: profileData?.photo ?? null,
+          date_of_birth: profileData?.date_of_birth ?? null,
+          province: provinceData?.province_name ?? profileData?.province ?? null,
+          diocese: dioceseData?.diocese_name ?? profileData?.diocese ?? null,
+          visa_number: profileData?.visa_number ?? null,
+          visa_category: profileData?.visa_category ?? null,
+          visa_expiry_date: profileData?.visa_expiry_date ?? null,
+          passport_number: profileData?.passport_number ?? null,
+          has_car: profileData?.has_car ?? false,
+          car_plate: profileData?.car_plate ?? null,
         };
 
         setProfileData(mergedData);
@@ -471,30 +458,13 @@ export default function PriestProfile() {
 
       const photoUrl = urlData.publicUrl;
 
-      // Update only the photo field in priests table
-      const { data: existingRecord } = await supabase
-        .from("priests")
-        .select("id")
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ photo: photoUrl })
         .eq("id", user.id)
-        .maybeSingle();
+        .eq("role", "priest");
 
-      if (existingRecord) {
-        // Update only photo field
-        const { error: updateError } = await supabase
-          .from("priests")
-          .update({ photo: photoUrl })
-          .eq("id", user.id);
-
-        if (updateError) throw updateError;
-      } else {
-        // Insert new record with only photo
-        const { error: insertError } = await supabase.from("priests").insert({
-          id: user.id,
-          photo: photoUrl,
-        });
-
-        if (insertError) throw insertError;
-      }
+      if (updateError) throw updateError;
 
       // Update only the photo in local state
       if (profileData) {
@@ -622,6 +592,31 @@ export default function PriestProfile() {
                         label={t("common.currentAddress")}
                         value={profileData?.address ?? null}
                       />
+                    </div>
+                  </div>
+
+                  {/* Car Information */}
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4 text-gray-800 border-b pb-2">
+                      {t("common.carInformation")}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <ProfileField
+                        icon={<CarFront className="h-5 w-5" />}
+                        label={t("common.hasCar")}
+                        value={
+                          profileData?.has_car
+                            ? t("common.yes")
+                            : t("common.no")
+                        }
+                      />
+                      {profileData?.has_car && (
+                        <ProfileField
+                          icon={<CarFront className="h-5 w-5" />}
+                          label={t("common.carPlate")}
+                          value={profileData.car_plate ?? null}
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -770,6 +765,49 @@ export default function PriestProfile() {
                       setFormData({ ...formData, phone: e.target.value })
                     }
                   />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">
+                  {t("common.carInformation")}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between rounded-md border px-3 py-2">
+                    <Label htmlFor="profile_has_car">
+                      {t("common.hasCar")}
+                    </Label>
+                    <Switch
+                      id="profile_has_car"
+                      checked={formData.has_car}
+                      onCheckedChange={(hasCar) =>
+                        setFormData({
+                          ...formData,
+                          has_car: hasCar,
+                          car_plate: hasCar ? formData.car_plate : "",
+                        })
+                      }
+                    />
+                  </div>
+                  {formData.has_car && (
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="profile_car_plate">
+                        {t("common.carPlate")}
+                      </Label>
+                      <Input
+                        id="profile_car_plate"
+                        type="text"
+                        placeholder={t("common.enterCarPlate")}
+                        value={formData.car_plate}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            car_plate: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
